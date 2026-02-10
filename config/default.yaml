@@ -1,0 +1,92 @@
+# DataHub Spark Lineage Capture — Default Configuration
+#
+# This file defines the Spark + DataHub lineage settings used by the helper
+# scripts in this project.  Values here map directly to spark.datahub.*
+# configuration properties that the DatahubSparkListener reads at runtime.
+
+# ── DataHub connection ──────────────────────────────────────────────────
+datahub:
+  # Emission transport: rest | kafka | file | s3
+  emitter: rest
+
+  rest:
+    server: "http://localhost:8080"
+    # token: "<YOUR_PERSONAL_ACCESS_TOKEN>"
+    disable_ssl_verification: false
+    max_retries: 3
+    retry_interval_in_sec: 5
+
+  # Uncomment to use Kafka emission instead of REST
+  # kafka:
+  #   bootstrap: "localhost:9092"
+  #   schema_registry_url: "http://localhost:8081"
+
+# ── Spark listener ──────────────────────────────────────────────────────
+spark:
+  # The DataHub listener class — set as spark.extraListeners
+  extra_listeners: "datahub.spark.DatahubSparkListener"
+
+  # Maven coordinates for the lineage JAR
+  lineage_jar:
+    group_id: "io.acryl"
+    artifact_id: "acryl-spark-lineage"
+    # Use _2.12 or _2.13 to match your Spark Scala version
+    scala_suffix: "_2.12"
+    version: "0.14.1"
+
+# ── Lineage behaviour ──────────────────────────────────────────────────
+lineage:
+  # Merge multiple Spark SQL queries into a single DataJob per application
+  coalesce_jobs: true
+
+  # Capture column-level lineage from query plans
+  capture_column_level_lineage: true
+
+  # Use PATCH semantics instead of full overwrite when updating lineage
+  patch_enabled: false
+
+  # Include schema metadata for input/output datasets
+  include_schema_metadata: true
+
+  # Log emitted MCPs for debugging
+  log_mcps: false
+
+# ── Dataset metadata ────────────────────────────────────────────────────
+dataset:
+  # DataHub environment / fabric type: PROD | DEV | STAGING | …
+  env: "PROD"
+
+  # Optional platform instance for multi-environment support
+  # platform_instance: "my-cluster"
+
+  # Lower-case all generated dataset URNs
+  lowercase_urns: false
+
+  # Materialize dataset entities even for intermediate tables
+  materialize: false
+
+  # Hive platform alias used for Hive-style datasets
+  hive_platform_alias: "hive"
+
+# ── Tagging and domains ────────────────────────────────────────────────
+tags: []
+  # - "spark-lineage"
+  # - "auto-captured"
+
+domains: []
+  # - "urn:li:domain:Engineering"
+
+# ── Path specifications ─────────────────────────────────────────────────
+# Map file-system paths to meaningful DataHub dataset URNs.
+# Each entry under path_specs defines a platform and a list of path
+# templates where {table} is the captured dataset name.
+#
+# path_specs:
+#   s3_warehouse:
+#     platform: s3
+#     paths:
+#       - "s3a://my-bucket/warehouse/{table}"
+#   hdfs_raw:
+#     platform: hdfs
+#     paths:
+#       - "hdfs://namenode/data/raw/{table}"

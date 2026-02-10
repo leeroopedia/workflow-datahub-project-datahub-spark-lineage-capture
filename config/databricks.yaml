@@ -1,0 +1,42 @@
+# DataHub Spark Lineage Capture — Databricks Configuration
+#
+# Overlay configuration for running on Databricks clusters.
+# Merge with default.yaml or use standalone.
+
+datahub:
+  emitter: rest
+  rest:
+    server: "https://your-datahub-instance.com"
+    # token: "<YOUR_PERSONAL_ACCESS_TOKEN>"
+    disable_ssl_verification: false
+    max_retries: 3
+    retry_interval_in_sec: 10
+
+spark:
+  extra_listeners: "datahub.spark.DatahubSparkListener"
+  lineage_jar:
+    group_id: "io.acryl"
+    artifact_id: "acryl-spark-lineage"
+    scala_suffix: "_2.12"
+    version: "0.14.1"
+
+lineage:
+  coalesce_jobs: true
+  capture_column_level_lineage: true
+  patch_enabled: false
+  include_schema_metadata: true
+  log_mcps: false
+  # Enable periodic emission for long-running Databricks jobs
+  stage_metadata_coalescing: true
+
+dataset:
+  env: "PROD"
+  # platform_instance: "databricks-prod"
+  lowercase_urns: false
+  materialize: false
+  hive_platform_alias: "hive"
+
+tags:
+  - "databricks"
+
+domains: []
